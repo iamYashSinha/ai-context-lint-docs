@@ -43,7 +43,7 @@ ${cmd("npx ai-context-lint .")}
 <h2>Try a task</h2><p>Replace the example with something in your own project. The compiler looks for matching files and follows their local imports.</p>
 ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output context.md')}
 <p>Open <code>context.md</code> to review the selected files, their source and the reasons they were included. Use a new filename for each export. Review the contents for secrets before sharing them with your assistant.</p>
-<h2>Set a Markdown limit</h2><p>Using v0.5.0 or later? Add <code>--budget</code> to limit the size of your task bundle. <a href="/budgets/">Try the checkout example</a> or build from source if npm still reports v0.4.1.</p>
+<h2>Set a Markdown limit</h2><p>Using v0.5.0 or later? Add <code>--budget</code> to limit the size of your task bundle. <a href="/budgets/">Try the checkout example</a>.</p>
 <h2>Install globally</h2>${cmd("npm install -g ai-context-lint")}<p>You can now omit <code>npx</code>. Check your installed version with the command below.</p>${cmd("ai-context-lint --version")}`,
   ],
   [
@@ -91,8 +91,8 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
     "Task budgets",
     "Limit a Markdown export and see which code fits in v0.5.0.",
     `
-<h2>Check your version</h2><p>Task budgets require v0.5.0 or later. Check the version available on npm first. If it still shows v0.4.1, use the source example below.</p>
-${cmd("npm view ai-context-lint version")}
+<h2>Check your version</h2><p>Task budgets require v0.5.0 or later. Check the CLI version before running the example.</p>
+${cmd("npx ai-context-lint@latest --version")}
 <h2>Set a limit</h2><p>From your own repository, replace the task with a change you’re working on. Choose a new output filename each time.</p>
 ${cmd('npx ai-context-lint@0.5.0 . --task "Change checkout total" --excerpts --budget 2000 --json --output checkout.md')}
 <p>The limit covers the task, code, paths, headings, fences and omission notes in Markdown. JSON diagnostics are separate. Omit <code>--excerpts</code> to select whole files. For a source-size gate before export, use <a href="/ci/">CI checks</a>.</p>
@@ -115,7 +115,7 @@ Budget of 300     220 tokens</pre>
     "Catch changes that exceed a source token threshold.",
     `
 <h2>Set a threshold</h2><p>Use <code>--ci --max-tokens</code> to reject oversized source context. Use <a href="/budgets/">--budget</a> to select Markdown within a limit. When combined, the CI check runs first.</p>${cmd("npx ai-context-lint . --ci --max-tokens 50000")}<p>Choose a limit based on a normal scan of your project. A total above the limit returns exit code 1. The check does not trim your bundle.</p>
-<h2>GitHub Actions</h2><p>Add this step after checkout and Node setup. Pin the package version so your CI check stays consistent.</p>${cmd("- name: Check AI context size\n  run: npx --yes ai-context-lint@0.4.1 . --ci --max-tokens 50000")}
+<h2>GitHub Actions</h2><p>Add this step after checkout and Node setup. Pin the package version so your CI check stays consistent.</p>${cmd("- name: Check AI context size\n  run: npx --yes ai-context-lint@0.5.0 . --ci --max-tokens 50000")}
 <h2>Inspect a failure</h2><p>Run the same scan without <code>--ci</code> and look at large source files, generated files and high-amplification imports. For selected contexts the check uses the combined source estimate, before Markdown formatting.</p>`,
   ],
   [
@@ -158,9 +158,9 @@ ${[
     "What’s available on npm and what’s coming next.",
     `
 <p><a href="${npm}">npm package</a> · <a href="${repo}/blob/main/CHANGELOG.md">Full changelog</a> · <a href="${repo}/issues">Roadmap</a></p>
-<h2>v0.5.0 <small>On main · Dec 24, 2026</small></h2><p><a href="/budgets/">Task budgets</a> limit rendered Markdown, preserve known prerequisites and report omissions or an empty match. <a href="/tasks/">Selective fallback</a> keeps affected modules intact while trimming independent code. Exact declaration matches improve retrieval in generic files. Relative imports now cover multiline statements and directory indexes.</p>
-<p>Check npm before using the new flags. If the release is still pending, <a href="/budgets/">build from source</a>.</p>${cmd("npm view ai-context-lint version")}
-<h2>v0.4.1 <small>Dec 22, 2026</small></h2><p>Improved handling of accented words and compact identifiers. Matching short names across hyphens and underscores helps the compiler find relevant paths. Source matches now contribute up to four points per file.</p>${cmd("npm install -g ai-context-lint@latest")}
+<h2>v0.5.0 <small>Latest release · Dec 24, 2026</small></h2><p><a href="/budgets/">Task budgets</a> limit rendered Markdown, preserve known prerequisites and report omissions or an empty match. <a href="/tasks/">Selective fallback</a> keeps affected modules intact while trimming independent code. Exact declaration matches improve retrieval in generic files. Relative imports now cover multiline statements and directory indexes.</p>
+<p><a href="${npm}/v/0.5.0">View v0.5.0 on npm</a> or update your global install.</p>${cmd("npm install -g ai-context-lint@latest")}
+<h2>v0.4.1 <small>Dec 22, 2026</small></h2><p>Improved handling of accented words and compact identifiers. Matching short names across hyphens and underscores helps the compiler find relevant paths. Source matches now contribute up to four points per file.</p>
 <h2>v0.4.0 <small>Dec 21, 2026</small></h2><p>Experimental declaration excerpts for task bundles. Follow references across files and compare estimated Markdown sizes with <code>--excerpts --json</code>.</p>
 <h2>v0.3.0</h2><p>Introduced task-based file selection and Markdown export. Requires Node.js 22.12 or newer.</p>
 <h2>Follow releases</h2><p>On <a href="${repo}">GitHub</a>, select Watch, then Custom and Releases to get GitHub release notifications. Check npm for the latest published package.</p>`,
@@ -175,7 +175,7 @@ const cloud =
   '<svg viewBox="0 0 55 17" shape-rendering="crispEdges" fill="white"><path d="M0 14h4v-3h5V8h8V4h4V1h11v3h4v5h8v2h5v3h6v3H0z"/></svg>';
 const star =
   '<svg viewBox="0 0 11 13" shape-rendering="crispEdges" fill="currentColor"><path d="M5 0h1v4h2v2h3v1H8v2H6v4H5V9H3V7H0V6h3V4h2z"/></svg>';
-const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.5.0 <span>·</span> On main</a>
+const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.5.0 <span>·</span> Latest release</a>
 <h1>Less context.<br><em>More signal.</em></h1>
 <p>Measure token costs, trace dependencies, and give your AI coding assistant the code that matters.</p>
 <div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo</button></div>
