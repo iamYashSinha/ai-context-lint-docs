@@ -764,10 +764,21 @@ input {
   font-size: 0.9rem;
 }
 #movie {
-  width: min(77vh, 94vw);
+  width: min(106vh, 94vw, 1120px);
+  width: min(calc(115dvh - 100px), 94vw, 1120px);
   background: #111;
 }
-video {
+#movie a {
+  display: block;
+  text-align: center;
+  font-size: 15px;
+  padding: 13px 18px;
+  color: #80f9d1;
+  background: #171431;
+}
+#movie a:hover { text-decoration: underline; }
+#movie video {
+  height: auto;
   display: block;
   width: 100%;
 }

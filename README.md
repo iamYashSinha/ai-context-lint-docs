@@ -8,7 +8,7 @@ An independent static site. The build copies the Vercel Analytics browser module
 
 Use Node 22 or later and run `npm ci` before the first build. Run `node build.mjs` after changing pages or navigation. Run `node terrain.mjs` to regenerate the illustrated landscape. Preview the existing site with `python3 -m http.server 4183 --bind 127.0.0.1 --directory dist` and open http://127.0.0.1:4183/.
 
-The page templates and search content live in build.mjs. Styles, browser interactions, fonts, vector art and the demo live in dist alongside generated HTML. Keep dist under version control. The demo was recorded on v0.4.0. The sample report is a local illustration based on a three-file dependency chain, not a repository upload.
+The page templates and search content live in build.mjs. Styles, browser interactions, fonts, vector art and the demo live in dist alongside generated HTML. Keep dist under version control. The 41-second animated demo uses the v0.6.0 payment example. The task guide includes its transcript and commands. The sample report is a local illustration based on a three-file dependency chain, not a repository upload.
 
 ## Release checklist
 

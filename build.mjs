@@ -31,6 +31,7 @@ const cmd = (s) =>
   '<div class="code"><pre><code>' + s + "</code></pre>" + copy + "</div>";
 const label =
   '<a class="brand" href="/"><img src="/logo.svg" width="35" height="32" alt="">ai-context-lint</a>';
+const followup = repo + "/blob/85e17d8ffd52a7770071837807d6eb9fcf4ca0c8/benchmarks/real-issues";
 const evidence = repo + "/blob/fd3b8f53568f0094dfbf961e836e0d15879c1851/benchmarks/real-issues";
 const pages = [
   [
@@ -78,6 +79,21 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
     "Task bundles",
     "Find likely files, follow imports and export excerpts.",
     `
+<h2>Run the demo</h2>
+<p>Follow the 41-second <a href="/launch-060.mp4">product demo</a> from the root of the <a href="${repo}/tree/fd3b8f53568f0094dfbf961e836e0d15879c1851">v0.6.0 example checkout</a>. The video uses on-screen text and instrumental music. Use fresh filenames for each export.</p>
+<p><strong>0:00 · Scan.</strong> We want to change how a failed payment retries. The sample has six files and 620 estimated source tokens. Scans can also flag large files and generated code.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo')}
+<p><strong>0:08 · Trace dependencies.</strong> PaymentService has 71 tokens on its own and 620 with imports. RetryPolicy and its imports account for 310 of those tokens. Selecting both still totals 620 because shared files count once.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo --files src/payment/PaymentService.ts src/payment/RetryPolicy.ts')}
+<p><strong>0:16 · Choose a task.</strong> The whole-file Markdown export costs 971 tokens including headings and notes. Excerpts keep the retry logic and delay calculation while skipping the receipt formatter, bringing the export to 924.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --output whole.md')}
+${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --excerpts --output excerpts.md')}
+<p><strong>0:24 · Set a limit.</strong> Even with shorter notes the required excerpts need 625 tokens. This command intentionally exits with code 1 and exports no source.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --excerpts --budget 500')}
+<p><strong>0:28 · Focus on a method.</strong> The partial trace fits at 453 tokens. Nine call sites were skipped. Check the original code before editing. These counts describe Markdown, not a full AI session.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --excerpts --focus-method --budget 500 --output context.md')}
+<p><strong>0:32 · Share or automate.</strong> Review the Markdown locally. For automation, generate JSON and check a source token limit in CI. This limit applies to the scan, separately from the Markdown budget.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo --json --ci --max-tokens 1000')}
 <h2>Describe a change</h2>${cmd('npx ai-context-lint . --task "Change checkout total" --output checkout.md')}
 <p>Use specific names that appear in your project. Each matching filename or directory term adds five points. Matching source terms add one point each, up to four. A score of ten qualifies a starting file. Task intent, tests and generated code can adjust the score.</p>
 <h2>Request excerpts</h2>${cmd('npx ai-context-lint . --task "Change checkout total" --excerpts --json --output focused.md')}
@@ -142,6 +158,13 @@ Budget of 300     220 tokens</pre>
 <div class="option"><code>Method focus</code><p>8/10 fully passed · 567,552 total tokens · $0.4942 estimated</p></div>
 <p>Each pass required an applicable edit, seven original checks and all 150 comparisons with the upstream fix. The focused sessions used 34.2% fewer total tokens and cost an estimated 29.8% more. They used 165,663 uncached input tokens compared with 74,093 for direct prompts.</p>
 <p>Two focused edits each rejected 12 valid cases without AM or PM. This issue guided development. We cannot infer performance across other projects or separate the effect of the examples from the rest of the prompt. <a href="${repo}/blob/fd3b8f53568f0094dfbf961e836e0d15879c1851/benchmarks/real-issues/LUXON.md">Inspect all ten pairs</a>, <a href="${evidence}/luxon-sessions.csv">review the 20 session records</a> or <a href="/tasks/">try the method trace</a>.</p>
+<h2>Does a shorter guide help?</h2>
+<p>We ran a separate experiment on the same Luxon bug with 30 fresh sessions. Each round rotated the order of three approaches. The experimental guide listed file locations in 488 tokens. It is not available in the npm package.</p>
+<div class="option"><code>Direct prompt</code><p>5/10 passed · 978,559 tokens · $0.4145 estimated</p></div>
+<div class="option"><code>Method focus</code><p>10/10 passed · 562,415 tokens · $0.4915 estimated</p></div>
+<div class="option"><code>Navigation prototype</code><p>2/10 passed · 614,064 tokens · $0.3951 estimated</p></div>
+<p>All 30 proposals edited the parser. Five guide proposals rejected valid times without AM or PM. Three threw exceptions. Focused context used 42.5% fewer tokens than direct prompting, but cost 18.6% more at the same assumed rates because more input was uncached.</p>
+<p>Totals cover ten full sessions per approach including failed attempts. We used this issue to develop the guide, so the results say little about other tasks. <a href="${followup}/NAVIGATION.md">Read the report</a>, <a href="${followup}/luxon-guide.md">inspect the guide</a> or <a href="${followup}/luxon-navigation.csv">check all 30 sessions</a>.</p>
 <h2>Check the results</h2>
 <p><a href="${evidence}/README.md">Read the issue-by-issue report</a> or inspect the <a href="${evidence}/scores.csv">30 session records</a>, <a href="${evidence}/retrieval.csv">60 offline results</a> and <a href="${evidence}/tasks.json">pinned source revisions</a>.</p>
 <p><a href="/budgets/">Try a token budget on your own project</a>.</p>`,
@@ -227,7 +250,7 @@ const star =
 const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.6.0 <span>·</span> Latest release</a>
 <h1>Less context.<br><em>More signal.</em></h1>
 <p>Measure token costs, trace dependencies, and give your AI coding assistant the code that matters.</p>
-<div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo</button></div>
+<div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo · 41s</button></div>
 <div class="install"><b>$</b><code>npx ai-context-lint .</code>${copy}</div></div>
 <div class="art" aria-hidden="true"><div class="shadow"></div><img src="/mascot.svg" alt="">${star.repeat(6)}<i class="chip c1">{ }</i><i class="chip c2">&lt;/&gt;</i><i class="chip c3">#</i></div>
 </div></section>
@@ -257,7 +280,10 @@ const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}
   )
   .join("")}</div></section>
 <section class="sample"><div class="wrap split"><div><span class="eyebrow">INTERACTIVE EXAMPLE</span><h2>What does one file pull in?</h2><p>Our sample cart uses pricing rules, which check membership. Pick a file to see its own size and the imports it brings along.</p><div class="tabs">${["Cart", "Pricing", "Membership"].map((s, i) => '<button data-choice="' + i + '">' + s + "</button>").join("")}</div></div><div class="report" aria-live="polite"></div></div></section></main>
-<dialog id="movie" aria-label="Product demo recorded with v0.4.0"><button class="close" aria-label="Close video">×</button><video controls playsinline preload="none" src="/demo.mp4" aria-label="Shopping cart example with on-screen explanations and background music"></video></dialog>`;
+<dialog id="movie" aria-label="ai-context-lint v0.6.0 product demo">
+<button class="close" aria-label="Close video">×</button>
+<video controls playsinline preload="none" width="1440" height="1080" poster="/launch-060.webp" src="/launch-060.mp4" aria-label="Payment retry walkthrough with on-screen text and instrumental music"></video>
+<a href="/tasks/#run-the-demo">Read the walkthrough and copy the commands →</a></dialog>`;
 const escape = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 const layout = (title, desc, body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${escape(desc)}"><meta property="og:title" content="${title}"><meta property="og:description" content="${escape(desc)}"><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script>try{if(localStorage.theme==='dark')document.documentElement.classList.add('dark')}catch{}</script></head><body>${header}${body}${footer}</body></html>`;
