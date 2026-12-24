@@ -1,4 +1,7 @@
-import { writeFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, writeFileSync, mkdirSync } from "node:fs";
+
+copyFileSync(new URL(import.meta.resolve("@vercel/analytics")), "dist/analytics.js");
+
 const repo = "https://github.com/iamYashSinha/ai-context-lint",
   npm = "https://www.npmjs.com/package/ai-context-lint";
 const icons = {
@@ -134,7 +137,10 @@ ${[
   ],
 ];
 const header = `<header><div class="wrap top">${label}<nav><a href="/docs/">Docs</a><a href="/features/">Features</a><a href="/releases/">Releases</a></nav><div class="tools"><button class="search" aria-label="Search docs">${icon("search")}<span>Search docs</span><kbd>⌘ K</kbd></button><a class="github" aria-label="GitHub repository" href="${repo}">${icon("github")}</a><button class="theme" aria-label="Toggle color theme">${icon("moon")}${icon("sun")}</button><button class="menu" aria-label="Toggle navigation" aria-expanded="false">${icon("menu")}</button></div></div></header>`;
-const footer = `<footer><div class="wrap">${label}<span>MIT License · Built by <a href="https://github.com/iamYashSinha">Yash Sinha</a></span><a href="${repo}">GitHub</a><a href="${npm}">npm</a><a href="${repo}/issues">Issues</a></div></footer><dialog id="finder"><div class="query">${icon("search")}<input type="search" placeholder="Search documentation" aria-label="Search documentation"><button class="close" aria-label="Close search">Esc</button></div><div class="results"></div></dialog><script src="/app.js"></script>`;
+const footer = `<footer><div class="wrap">${label}<span>MIT License · Built by <a href="https://github.com/iamYashSinha">Yash Sinha</a></span><a href="${repo}">GitHub</a><a href="${npm}">npm</a><a href="${repo}/issues">Issues</a></div></footer><dialog id="finder"><div class="query">${icon("search")}<input type="search" placeholder="Search documentation" aria-label="Search documentation"><button class="close" aria-label="Close search">Esc</button></div><div class="results"></div></dialog><script src="/app.js"></script><script type="module">
+  import { inject } from "/analytics.js";
+  if (location.protocol === "https:") inject({ mode: "production" });
+</script>`;
 const cloud =
   '<svg viewBox="0 0 55 17" shape-rendering="crispEdges" fill="white"><path d="M0 14h4v-3h5V8h8V4h4V1h11v3h4v5h8v2h5v3h6v3H0z"/></svg>';
 const star =
