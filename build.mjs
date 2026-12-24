@@ -1,3 +1,4 @@
+import { chapters } from "./demo.mjs";
 import { copyFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 copyFileSync(new URL(import.meta.resolve("@vercel/analytics")), "dist/analytics.js");
@@ -33,6 +34,10 @@ const label =
   '<a class="brand" href="/"><img src="/logo.svg" width="35" height="32" alt="">ai-context-lint</a>';
 const followup = repo + "/blob/f30bbe0d211093802b81587c259cc31b88c5e8c0/benchmarks/real-issues";
 const evidence = repo + "/blob/fd3b8f53568f0094dfbf961e836e0d15879c1851/benchmarks/real-issues";
+const chapterTime = (index) => {
+  const seconds = index * 13;
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+};
 const pages = [
   [
     "docs",
@@ -82,20 +87,11 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
 <h2>Run the demo</h2>
 <p><strong>Try it on your own repo.</strong> Run this in your project folder to see which files and imports use the most tokens. It scans locally. It does not send code to an AI assistant.</p>
 ${cmd('npx ai-context-lint .')}
-<p><strong>In the <a href="/launch-060.mp4">25-second demo</a></strong>, the same payment task produces a 971-token whole-file export and a 453-token focused export. That’s 53% less Markdown by estimated token count for this example. The focused file keeps the retry and wait calculation and leaves out receipt formatting. Review the partial trace before sharing it.</p>
-<p>To reproduce those numbers, run the following commands from the root of the <a href="${repo}/tree/fd3b8f53568f0094dfbf961e836e0d15879c1851">v0.6.0 example checkout</a>. Use fresh filenames. The sample has six files and 620 estimated source tokens.</p>
-${cmd('npx ai-context-lint@0.6.0 test-repo')}
-<p><strong>Trace dependencies.</strong> PaymentService has 71 tokens on its own and 620 with imports. RetryPolicy and its imports account for 310 of those tokens. Selecting both still totals 620 because shared files count once.</p>
-${cmd('npx ai-context-lint@0.6.0 test-repo --files src/payment/PaymentService.ts src/payment/RetryPolicy.ts')}
-<p><strong>Choose a task.</strong> The whole-file Markdown export costs 971 tokens including headings and notes. Excerpts keep the retry logic and delay calculation while skipping the receipt formatter, bringing the export to 924.</p>
-${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --output whole.md')}
-${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --excerpts --output excerpts.md')}
-<p><strong>Set a limit.</strong> Even with shorter notes the required excerpts need 625 tokens. This command intentionally exits with code 1 and exports no source.</p>
-${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --excerpts --budget 500')}
-<p><strong>Focus on a method.</strong> The partial trace fits at 453 tokens. Nine call sites were skipped. Check the original code before editing. These counts describe Markdown, not a full AI session.</p>
-${cmd('npx ai-context-lint@0.6.0 test-repo --task "Change retry behavior in PaymentService.processPayment" --excerpts --focus-method --budget 500 --output context.md')}
-<p><strong>Share or automate.</strong> Review the Markdown locally. For automation, generate JSON and check a source token limit in CI. This limit applies to the scan, separately from the Markdown budget.</p>
-${cmd('npx ai-context-lint@0.6.0 test-repo --json --ci --max-tokens 1000')}
+<p><a href="/launch-060.mp4">Watch the 2:36 demo</a> or <a href="/demo-samples.zip" download>download the sample projects and commands</a>. Extract the ZIP and run the examples below in the <code>ai-context-lint-demo</code> folder with Node 22.12+ and npm. Choose fresh output paths each time.</p>
+<div class="chapters">${chapters.map(([name, note, commands], i) =>
+  `<details${i === 0 ? " open" : ""}><summary><small>${chapterTime(i)}</small> ${name}</summary>
+   <p>${note}</p>${commands.map(args => cmd("npx ai-context-lint@0.6.0 " + args)).join("")}</details>`
+).join("")}</div>
 <h2>Describe a change</h2>${cmd('npx ai-context-lint . --task "Change checkout total" --output checkout.md')}
 <p>Use specific names that appear in your project. Each matching filename or directory term adds five points. Matching source terms add one point each, up to four. A score of ten qualifies a starting file. Task intent, tests and generated code can adjust the score.</p>
 <h2>Request excerpts</h2>${cmd('npx ai-context-lint . --task "Change checkout total" --excerpts --json --output focused.md')}
@@ -252,7 +248,7 @@ const star =
 const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.6.0 <span>·</span> Latest release</a>
 <h1>Less context.<br><em>More signal.</em></h1>
 <p>Measure token costs, trace dependencies, and give your AI coding assistant the code that matters.</p>
-<div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo · 25s</button></div>
+<div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo · 2:36</button></div>
 <div class="install"><b>$</b><code>npx ai-context-lint .</code>${copy}</div></div>
 <div class="art" aria-hidden="true"><div class="shadow"></div><img src="/mascot.svg" alt="">${star.repeat(6)}<i class="chip c1">{ }</i><i class="chip c2">&lt;/&gt;</i><i class="chip c3">#</i></div>
 </div></section>
@@ -284,8 +280,11 @@ const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}
 <section class="sample"><div class="wrap split"><div><span class="eyebrow">INTERACTIVE EXAMPLE</span><h2>What does one file pull in?</h2><p>Our sample cart uses pricing rules, which check membership. Pick a file to see its own size and the imports it brings along.</p><div class="tabs">${["Cart", "Pricing", "Membership"].map((s, i) => '<button data-choice="' + i + '">' + s + "</button>").join("")}</div></div><div class="report" aria-live="polite"></div></div></section></main>
 <dialog id="movie" aria-label="ai-context-lint v0.6.0 product demo">
 <button class="close" aria-label="Close video">×</button>
-<video controls playsinline preload="none" width="1440" height="1080" poster="/launch-060.webp" src="/launch-060.mp4" aria-label="Payment retry walkthrough with on-screen text and instrumental music"></video>
-<div class="try-demo"><code>npx ai-context-lint .</code>${copy}<a href="/tasks/#run-the-demo">Run the demo →</a></div></dialog>`;
+<video controls playsinline preload="none" width="1440" height="1080" poster="/launch-060.webp" src="/launch-060.mp4" aria-label="Full CLI walkthrough with on-screen explanations and instrumental music"></video>
+<div class="try-demo"><select id="chapter" aria-label="Jump to a demo chapter">
+<option value="" selected disabled>Jump to chapter</option>
+${chapters.map(([name], i) => `<option value="${i * 13}">${chapterTime(i)} · ${name}</option>`).join("")}
+</select><span class="demo-command"><code>npx ai-context-lint .</code>${copy}</span><a href="/tasks/#run-the-demo">Get examples →</a></div></dialog>`;
 const escape = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 const layout = (title, desc, body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${escape(desc)}"><meta property="og:title" content="${title}"><meta property="og:description" content="${escape(desc)}"><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script>try{if(localStorage.theme==='dark')document.documentElement.classList.add('dark')}catch{}</script></head><body>${header}${body}${footer}</body></html>`;

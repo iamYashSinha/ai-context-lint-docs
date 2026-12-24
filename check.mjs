@@ -48,5 +48,14 @@ assert.ok(readFileSync("dist/tasks/index.html", "utf8").includes('id="run-the-de
 for (const text of ["978,559", "562,415", "614,064", "Navigation prototype"]) {
   assert.ok(benchmarks.body.includes(text), text);
 }
-assert.ok(home.includes("Watch demo · 25s"));
-assert.ok(home.includes('<div class="try-demo"><code>npx ai-context-lint .</code>'));
+assert.ok(home.includes("Watch demo · 2:36"));
+assert.ok(home.includes('<span class="demo-command"><code>npx ai-context-lint .</code>'));
+const guide = readFileSync("dist/tasks/index.html", "utf8");
+const options = [...home.matchAll(/<option value="(\d+)">([^<]+)<\/option>/g)];
+assert.equal(options.length, 12);
+for (const [, seconds, label] of options) {
+  const [time, name] = label.split(" · ");
+  assert.equal(Number(seconds), time.split(":").reduce((t, n) => t * 60 + Number(n), 0));
+  assert.ok(guide.includes("<small>" + time + "</small> " + name));
+}
+assert.ok(guide.includes('/demo-samples.zip'));
