@@ -127,3 +127,4 @@ if ($("#movie")) {
   );
   $(".tabs button").click();
 }
+$(".sponsor").onclick = () => $("#support").showModal();

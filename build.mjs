@@ -190,8 +190,18 @@ ${[
 <h2>Follow releases</h2><p>On <a href="${repo}">GitHub</a>, select Watch, then Custom and Releases to get GitHub release notifications. Check npm for the latest published package.</p>`,
   ],
 ];
-const header = `<header><div class="wrap top">${label}<nav><a href="/docs/">Docs</a><a href="/features/">Features</a><a href="/releases/">Releases</a></nav><div class="tools"><button class="search" aria-label="Search docs">${icon("search")}<span>Search docs</span><kbd>⌘ K</kbd></button><a class="github" aria-label="GitHub repository" href="${repo}">${icon("github")}</a><button class="theme" aria-label="Toggle color theme">${icon("moon")}${icon("sun")}</button><button class="menu" aria-label="Toggle navigation" aria-expanded="false">${icon("menu")}</button></div></div></header>`;
-const footer = `<footer><div class="wrap">${label}<span>MIT License · Built by <a href="https://github.com/iamYashSinha">Yash Sinha</a></span><a href="${repo}">GitHub</a><a href="${npm}">npm</a><a href="${repo}/issues">Issues</a></div></footer><dialog id="finder"><div class="query">${icon("search")}<input type="search" placeholder="Search documentation" aria-label="Search documentation"><button class="close" aria-label="Close search">Esc</button></div><div class="results"></div></dialog><script src="/app.js"></script><script type="module">
+const header = `<header><div class="wrap top">${label}<nav><a href="/docs/">Docs</a><a href="/features/">Features</a><a href="/releases/">Releases</a></nav><div class="tools"><button class="search" aria-label="Search docs">${icon("search")}<span>Search docs</span><kbd>⌘ K</kbd></button><button class="sponsor" aria-haspopup="dialog" aria-controls="support"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 9h1a3.5 3.5 0 0 1 0 7h-1M7 2v3m5-3v3"/></svg>Sponsor</button><a class="github" aria-label="GitHub repository" href="${repo}">${icon("github")}</a><button class="theme" aria-label="Toggle color theme">${icon("moon")}${icon("sun")}</button><button class="menu" aria-label="Toggle navigation" aria-expanded="false">${icon("menu")}</button></div></div></header>`;
+const footer = `<footer><div class="wrap">${label}<span>MIT License · Built by <a href="https://github.com/iamYashSinha">Yash Sinha</a></span><a href="${repo}">GitHub</a><a href="${npm}">npm</a><a href="${repo}/issues">Issues</a></div></footer>
+<dialog id="support" aria-labelledby="support-title">
+  <div>
+    <button class="close" aria-label="Close sponsor dialog">×</button>
+    <h2 id="support-title">Support ai-context-lint</h2>
+    <p>If this tool saved you time, you can help me keep it free and open source.</p>
+    <img src="/coffee.png" width="210" height="210" alt="Scan to support Yash Sinha on Buy Me a Coffee">
+    <a href="https://buymeacoffee.com/yashsinha13" target="_blank" rel="noopener noreferrer">Buy me a coffee <span aria-hidden="true">↗</span></a>
+  </div>
+</dialog>
+<dialog id="finder"><div class="query">${icon("search")}<input type="search" placeholder="Search documentation" aria-label="Search documentation"><button class="close" aria-label="Close search">Esc</button></div><div class="results"></div></dialog><script src="/app.js"></script><script type="module">
   import { inject } from "/analytics.js";
   if (location.protocol === "https:") inject({ mode: "production" });
 </script>`;
