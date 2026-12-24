@@ -31,6 +31,7 @@ const cmd = (s) =>
   '<div class="code"><pre><code>' + s + "</code></pre>" + copy + "</div>";
 const label =
   '<a class="brand" href="/"><img src="/logo.svg" width="35" height="32" alt="">ai-context-lint</a>';
+const evidence = repo + "/blob/be4230ff9e0b0c7c68b705ce8ebefdafe4e3eb2f/benchmarks/real-issues";
 const pages = [
   [
     "docs",
@@ -44,6 +45,7 @@ ${cmd("npx ai-context-lint .")}
 ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output context.md')}
 <p>Open <code>context.md</code> to review the selected files, their source and the reasons they were included. Use a new filename for each export. Review the contents for secrets before sharing them with your assistant.</p>
 <h2>Set a Markdown limit</h2><p>Using v0.5.0 or later? Add <code>--budget</code> to limit the size of your task bundle. <a href="/budgets/">Try the checkout example</a>.</p>
+<p>Curious how this worked on real bugs? <a href="/benchmarks/">See the benchmarks</a>.</p>
 <h2>Install globally</h2>${cmd("npm install -g ai-context-lint")}<p>You can now omit <code>npx</code>. Check your installed version with the command below.</p>${cmd("ai-context-lint --version")}`,
   ],
   [
@@ -108,6 +110,28 @@ Budget of 300     220 tokens</pre>
 <p><strong>2 · no-matches</strong> — Check the directory and try a specific filename or symbol. On either budget refusal a requested output file contains only a diagnostic. It can exceed a tiny limit. Check the exit code before sharing the file.</p>
 <h2>Check what was left out</h2><p>The highest-ranked starting file and its known prerequisites must fit. Ties favor public-looking paths, index files and shallower paths. The compiler tries remaining groups in order and counts shared code once. The selection can miss a better combination.</p>
 <p>Check <code>budget.omittedTiedRoots</code> for equally ranked alternatives, <code>budget.unresolvedLocal</code> for missing imports and <code>excerptBundle.diagnostics</code> for fallback reasons. <a href="/tasks/">Learn how excerpts work</a>.</p>`,
+  ],
+  [
+    "benchmarks",
+    "Benchmarks",
+    "Ten real bugs, five open-source projects and 30 fresh Codex sessions.",
+    `
+<h2>Did prepared context help?</h2>
+<p>In our December 2026 pilot, direct prompting and v0.5.0 budgeted excerpts each passed focused checks on <strong>8 of 10 issues</strong>. The budgeted runs used <strong>11.6% fewer tokens</strong> in total, yet their estimated cost rose <strong>13.1%</strong>. More of the input was uncached, which cost more at the rates we used.</p>
+<h2>Three ways to tackle the same bugs</h2>
+<p>We picked two historical issues each from Axios, date-fns, Luxon, node-semver and validator.js. For each issue, GPT-6 Sol started from the same pre-fix code and could search locally. We applied each proposed edit separately and ran focused checks.</p>
+<div class="option"><code>Direct prompt</code><p>8/10 passed · 562,983 tokens · $0.2867 estimated<br>The agent started with the issue description alone.</p></div>
+<div class="option"><code>Whole files</code><p>9/10 passed · 604,795 tokens · $0.3364 estimated<br>v0.3.0 supplied files in 3 of 10 sessions.</p></div>
+<div class="option"><code>Excerpts</code><p>8/10 passed · 497,686 tokens · $0.3241 estimated<br>v0.5.0 supplied a bundle in 6 of 10 sessions.</p></div>
+<p>The 16,000-token limit applied only to the initial Markdown attachment. When nothing fit or matched, the agent continued with the issue alone. We counted those sessions too. Totals include cached input and output across ten sessions per approach.</p>
+<p>Only three issues cost less with budgeted excerpts than with direct prompting. We estimated costs using $2 per million uncached input tokens, $0.20 per million cached input tokens and $10 per million output tokens. The sessions ran on a subscription. Each approach had one attempt per issue, so your results may vary.</p>
+<h2>Did we find the right files?</h2>
+<p>For <a href="https://github.com/axios/axios/issues/6546">Axios #6546</a>, the original bundle used 12,603 tokens and missed all three files changed in the upstream fix. After <a href="${repo}/pull/72">the ranking update on main</a>, the bundle used 13,051 tokens and included one of them, <code>buildURL.js</code>.</p>
+<p>We replayed selection offline on the same ten issues. At 16,000 tokens, the number of bundles containing at least one upstream-edited implementation file went from <strong>5 to 8</strong>. At 8,000 it went from 3 to 4. At 4,000 it stayed at 2. Both Luxon tasks still needed over 75,000 tokens.</p>
+<p>These examples helped us develop the update. Finding a file does not guarantee the relevant lines were included. We did not rerun the AI sessions after this change.</p>
+<h2>Check the results</h2>
+<p><a href="${evidence}/README.md">Read the issue-by-issue report</a> or inspect the <a href="${evidence}/scores.csv">30 session records</a>, <a href="${evidence}/retrieval.csv">60 offline results</a> and <a href="${evidence}/tasks.json">pinned source revisions</a>.</p>
+<p><a href="/budgets/">Try a token budget on your own project</a>.</p>`,
   ],
   [
     "ci",
