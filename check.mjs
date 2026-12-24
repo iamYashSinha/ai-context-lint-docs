@@ -28,3 +28,7 @@ for (const text of ["--budget 300", "required-over-budget", "no-matches", "budge
   assert.ok(budgets?.body.includes(text), text);
 }
 assert.ok(search.find(page => page.id === "cli")?.body.includes("--budget"));
+const benchmarks = search.find(page => page.id === "benchmarks");
+for (const text of ["11.6%", "13.1%", "uncached", "offline", "buildURL.js"]) {
+  assert.ok(benchmarks?.body.includes(text), text);
+}
