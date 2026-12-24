@@ -22,3 +22,9 @@ for (const page of paths) {
   }
 }
 console.log(paths.length + " pages checked");
+const search = JSON.parse(readFileSync("dist/search.json", "utf8"));
+const budgets = search.find(page => page.id === "budgets");
+for (const text of ["--budget 300", "required-over-budget", "no-matches", "budget.unresolvedLocal"]) {
+  assert.ok(budgets?.body.includes(text), text);
+}
+assert.ok(search.find(page => page.id === "cli")?.body.includes("--budget"));
