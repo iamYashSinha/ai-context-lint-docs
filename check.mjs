@@ -48,3 +48,5 @@ assert.ok(readFileSync("dist/tasks/index.html", "utf8").includes('id="run-the-de
 for (const text of ["978,559", "562,415", "614,064", "Navigation prototype"]) {
   assert.ok(benchmarks.body.includes(text), text);
 }
+assert.ok(home.includes("Watch demo · 25s"));
+assert.ok(home.includes('<div class="try-demo"><code>npx ai-context-lint .</code>'));

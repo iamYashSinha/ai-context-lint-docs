@@ -765,27 +765,30 @@ input {
 }
 #movie {
   width: min(106vh, 94vw, 1120px);
-  width: min(calc(115dvh - 100px), 94vw, 1120px);
+  width: min(calc(115dvh - 121px), 94vw, 1120px);
   background: #111;
 }
-#movie a {
+#movie .try-demo {
   display: flex;
-  min-height: 56px;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  font-size: 15px;
-  padding: 12px 58px 12px 16px;
-  color: #80f9d1;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 50px 10px 14px;
+  min-height: 56px;
+  color: white;
   background: #171431;
 }
-#movie a:hover { text-decoration: underline; }
+.try-demo code { font: 600 clamp(13px, 2vw, 17px) Mono, monospace; }
+.try-demo a { color: #80f9d1; font-size: 15px; }
+.try-demo a:hover { text-decoration: underline; }
+.try-demo .copy { color: white; width: 36px; height: 36px; }
 #movie video {
   height: auto;
   display: block;
   width: 100%;
 }
-#movie button {
+#movie .close {
   position: absolute;
   bottom: 11px;
   right: 10px;
