@@ -43,6 +43,7 @@ ${cmd("npx ai-context-lint .")}
 <h2>Try a task</h2><p>Replace the example with something in your own project. The compiler looks for matching files and follows their local imports.</p>
 ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output context.md')}
 <p>Open <code>context.md</code> to review the selected files, their source and the reasons they were included. Use a new filename for each export. Review the contents for secrets before sharing them with your assistant.</p>
+<h2>Set a Markdown limit</h2><p>Using v0.5.0 or later? Add <code>--budget</code> to limit the size of your task bundle. <a href="/budgets/">Try the checkout example</a> or build from source if npm still reports v0.4.1.</p>
 <h2>Install globally</h2>${cmd("npm install -g ai-context-lint")}<p>You can now omit <code>npx</code>. Check your installed version with the command below.</p>${cmd("ai-context-lint --version")}`,
   ],
   [
@@ -57,6 +58,7 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
    └─ membership.ts    31 tokens</pre>
 <p>That’s 6.82 times the cart file’s size. If several selected files use the same dependency, it counts once in the combined total.</p>
 <h2>Build a task bundle</h2><p>Describe a task and inspect the matching code in Markdown. Experimental excerpts follow named references across JS and TS files, including helpers and types.</p>
+<h2>Fit a task into a token budget</h2><p>In v0.5.0, choose a Markdown limit and see which files fit. The highest-ranked file and its known prerequisites stay together. <a href="/budgets/">Compare three checkout exports</a>.</p>
 <h2>Check a token limit in CI</h2><p>Fail a check when the estimated source context exceeds your threshold. <a href="/ci/">Set up a CI check</a>.</p>`,
   ],
   [
@@ -67,7 +69,7 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
 <h2>Start with a file</h2><p>Use paths relative to the project root. Replace the example path with one that exists in your repository.</p>${cmd("npx ai-context-lint . --files src/cart.ts")}
 <h2>Read the numbers</h2><p><strong>Own tokens</strong> measure the file itself. <strong>Dependency tokens</strong> include the local imports reachable from that file. <strong>Amplification</strong> divides the combined total by the file’s own size. At 3× or higher the tool flags a hotspot.</p>
 <h2>Combine files</h2>${cmd("npx ai-context-lint . --files src/cart.ts src/pricing.ts --json")}
-<p>Use <code>combinedContext</code> for the unique total. The traversal handles cycles. The import scanner focuses on relative imports, so aliases and runtime loading can leave gaps.</p>`,
+<p>Use <code>combinedContext</code> for the unique total. The traversal handles cycles. The v0.5.0 JS/TS graph follows multiline relative imports, re-exports, type declarations, directory indexes and literal require calls. Aliases and runtime loading can leave gaps. Check <code>budget.unresolvedLocal</code> when exporting with a limit.</p>`,
   ],
   [
     "tasks",
@@ -78,22 +80,48 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
 <p>Use specific names that appear in your project. Each matching filename or directory term adds five points. Matching source terms add one point each, up to four. A score of ten qualifies a starting file. Task intent, tests and generated code can adjust the score.</p>
 <h2>Request excerpts</h2>${cmd('npx ai-context-lint . --task "Change checkout total" --excerpts --json --output focused.md')}
 <p>Look under <code>excerptBundle</code> for the estimated size of the rendered document and its whole-file comparison. Each excerpt has a path, line range, explanation and links to supporting excerpts.</p>
-<h2>Know the limits</h2><p>Matching is lexical. A task can return too many files or none. The released version keeps the full selection if it encounters syntax it cannot trace safely, such as a wildcard re-export. This can make excerpts larger than a whole-file export.</p>
+<h2>Find a named declaration</h2><p>In v0.5.0, try an exact compound name such as <code>PaymentService</code>, or put a simple identifier in backticks. A matching top-level JS/TS declaration outside test paths earns 20 points once per file, even inside a generic module like <code>types.ts</code>. A comment mentioning that name gets no declaration bonus. Multiple definitions can still match.</p>
+<h2>Understand selective fallback</h2><p>Check <code>excerptBundle.resolution</code>. With <code>resolved</code>, the compiler follows named references normally. With <code>selective-fallback</code>, it keeps a known wildcard or namespace module and its dependencies intact. In the checkout example, the receipt templates stay together while an unrelated shipping function drops out of pricing.</p>
+<p>With <code>whole-file-fallback</code>, the entire selection stays together. Missing local imports, dynamic references and syntax errors can trigger this. In v0.5.0, <code>excerptBundle.diagnostics</code> identifies paths and reasons even when nothing fits. Named and default imports from built-ins and packages stop at their import statements. Aliases can look like packages.</p>
+<h2>Review the result</h2><p>Matching is lexical. You may see extra files or miss relevant code. <a href="/budgets/">Set a Markdown budget</a> to control export size and inspect omissions.</p>
 <p>The tool writes local files. You decide which code to share with your AI assistant.</p>`,
+  ],
+  [
+    "budgets",
+    "Task budgets",
+    "Limit a Markdown export and see which code fits in v0.5.0.",
+    `
+<h2>Check your version</h2><p>Task budgets require v0.5.0 or later. Check the version available on npm first. If it still shows v0.4.1, use the source example below.</p>
+${cmd("npm view ai-context-lint version")}
+<h2>Set a limit</h2><p>From your own repository, replace the task with a change you’re working on. Choose a new output filename each time.</p>
+${cmd('npx ai-context-lint@0.5.0 . --task "Change checkout total" --excerpts --budget 2000 --json --output checkout.md')}
+<p>The limit covers the task, code, paths, headings, fences and omission notes in Markdown. JSON diagnostics are separate. Omit <code>--excerpts</code> to select whole files. For a source-size gate before export, use <a href="/ci/">CI checks</a>.</p>
+<h2>Try the checkout example</h2><p>Run these commands in a fresh directory with Node.js 22.12 or newer. The fixture lives in the CLI repository.</p>
+${cmd("git clone https://github.com/iamYashSinha/ai-context-lint.git\ncd ai-context-lint\nnpm ci\nnpm run build")}
+${cmd('node dist/cli.js tests/fixtures/checkout --task "Change checkout total" --excerpts --budget 300 --output checkout.md')}
+<pre class="tree">Whole files       493 tokens
+Excerpts          385 tokens
+Budget of 300     220 tokens</pre>
+<p>All four files still contribute code. Excerpts remove unrelated functions. Compact headings and notes account for the drop from 385 to 220. Try 219 with a new output path. The command refuses to cut the required receipt chain. These are Markdown estimates using <code>o200k_base</code>. Actual agent usage varies.</p>
+<h2>Read the exit code</h2><p><strong>0 · fits</strong> — Review <code>budget.includedFiles</code>, <code>usedTokens</code> and <code>omitted</code>. A size fit cannot guarantee all relevant code was found.</p>
+<p><strong>1 · required-over-budget</strong> — Check <code>budget.requiredTokens</code> and raise the limit or narrow the task. Other CLI errors may also exit 1.</p>
+<p><strong>2 · no-matches</strong> — Check the directory and try a specific filename or symbol. On either budget refusal a requested output file contains only a diagnostic. It can exceed a tiny limit. Check the exit code before sharing the file.</p>
+<h2>Check what was left out</h2><p>The highest-ranked starting file and its known prerequisites must fit. Ties favor public-looking paths, index files and shallower paths. The compiler tries remaining groups in order and counts shared code once. The selection can miss a better combination.</p>
+<p>Check <code>budget.omittedTiedRoots</code> for equally ranked alternatives, <code>budget.unresolvedLocal</code> for missing imports and <code>excerptBundle.diagnostics</code> for fallback reasons. <a href="/tasks/">Learn how excerpts work</a>.</p>`,
   ],
   [
     "ci",
     "CI checks",
     "Catch changes that exceed a source token threshold.",
     `
-<h2>Set a threshold</h2>${cmd("npx ai-context-lint . --ci --max-tokens 50000")}<p>Choose a limit based on a normal scan of your project. A total above the limit returns exit code 1. The check does not trim your bundle.</p>
+<h2>Set a threshold</h2><p>Use <code>--ci --max-tokens</code> to reject oversized source context. Use <a href="/budgets/">--budget</a> to select Markdown within a limit. When combined, the CI check runs first.</p>${cmd("npx ai-context-lint . --ci --max-tokens 50000")}<p>Choose a limit based on a normal scan of your project. A total above the limit returns exit code 1. The check does not trim your bundle.</p>
 <h2>GitHub Actions</h2><p>Add this step after checkout and Node setup. Pin the package version so your CI check stays consistent.</p>${cmd("- name: Check AI context size\n  run: npx --yes ai-context-lint@0.4.1 . --ci --max-tokens 50000")}
 <h2>Inspect a failure</h2><p>Run the same scan without <code>--ci</code> and look at large source files, generated files and high-amplification imports. For selected contexts the check uses the combined source estimate, before Markdown formatting.</p>`,
   ],
   [
     "cli",
     "CLI reference",
-    "All commands and flags in the published package.",
+    "Commands and flags through v0.5.0. Check your installed version before using task budgets.",
     `
 ${cmd("npx ai-context-lint --help")}<h2>Usage</h2><p><code>ai-context-lint [options] [path]</code> defaults to the current folder.</p>
 ${[
@@ -105,6 +133,7 @@ ${[
     "--task &lt;description&gt;",
     "Select likely source files from a quoted task description. Experimental.",
   ],
+  ["--budget &lt;tokens&gt;", "Limit rendered Markdown to a non-negative integer token count. Requires --task and v0.5.0 or later. <a href=\"/budgets/\">See exit codes</a>."],
   ["--excerpts", "Extract declarations for a task when safe. Requires --task."],
   [
     "--output &lt;path&gt;",
@@ -129,10 +158,11 @@ ${[
     "What’s available on npm and what’s coming next.",
     `
 <p><a href="${npm}">npm package</a> · <a href="${repo}/blob/main/CHANGELOG.md">Full changelog</a> · <a href="${repo}/issues">Roadmap</a></p>
-<h2>v0.4.1 <small>Latest · Dec 22, 2026</small></h2><p>Improved handling of accented words and compact identifiers. Matching short names across hyphens and underscores helps the compiler find relevant paths. Source matches now contribute up to four points per file.</p>${cmd("npm install -g ai-context-lint@latest")}
+<h2>v0.5.0 <small>On main · Dec 24, 2026</small></h2><p><a href="/budgets/">Task budgets</a> limit rendered Markdown, preserve known prerequisites and report omissions or an empty match. <a href="/tasks/">Selective fallback</a> keeps affected modules intact while trimming independent code. Exact declaration matches improve retrieval in generic files. Relative imports now cover multiline statements and directory indexes.</p>
+<p>Check npm before using the new flags. If the release is still pending, <a href="/budgets/">build from source</a>.</p>${cmd("npm view ai-context-lint version")}
+<h2>v0.4.1 <small>Dec 22, 2026</small></h2><p>Improved handling of accented words and compact identifiers. Matching short names across hyphens and underscores helps the compiler find relevant paths. Source matches now contribute up to four points per file.</p>${cmd("npm install -g ai-context-lint@latest")}
 <h2>v0.4.0 <small>Dec 21, 2026</small></h2><p>Experimental declaration excerpts for task bundles. Follow references across files and compare estimated Markdown sizes with <code>--excerpts --json</code>.</p>
 <h2>v0.3.0</h2><p>Introduced task-based file selection and Markdown export. Requires Node.js 22.12 or newer.</p>
-<h2>On main <small>Unreleased</small></h2><p><a href="${repo}/pull/58">Selective fallback</a> keeps affected local wildcard and namespace modules intact while allowing independent files to be trimmed. This change is not included in v0.4.1.</p>
 <h2>Follow releases</h2><p>On <a href="${repo}">GitHub</a>, select Watch, then Custom and Releases to get GitHub release notifications. Check npm for the latest published package.</p>`,
   ],
 ];
@@ -145,7 +175,7 @@ const cloud =
   '<svg viewBox="0 0 55 17" shape-rendering="crispEdges" fill="white"><path d="M0 14h4v-3h5V8h8V4h4V1h11v3h4v5h8v2h5v3h6v3H0z"/></svg>';
 const star =
   '<svg viewBox="0 0 11 13" shape-rendering="crispEdges" fill="currentColor"><path d="M5 0h1v4h2v2h3v1H8v2H6v4H5V9H3V7H0V6h3V4h2z"/></svg>';
-const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.4.1 <span>·</span> Latest release</a>
+const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.5.0 <span>·</span> On main</a>
 <h1>Less context.<br><em>More signal.</em></h1>
 <p>Measure token costs, trace dependencies, and give your AI coding assistant the code that matters.</p>
 <div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo</button></div>
@@ -169,7 +199,7 @@ const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}
     3,
     "layers",
     "Task bundles",
-    "Turn a task description into a Markdown bundle.",
+    "Select code for a task and set a Markdown token budget.",
   ],
 ]
   .map(
@@ -217,7 +247,7 @@ for (const [id, title, desc, html] of pages) {
     layout(
       title + " · ai-context-lint",
       desc,
-      `<main class="wrap doc"><aside><b>Documentation</b>${side}</aside><article><details><summary>Browse documentation</summary>${side}</details><span class="eyebrow">AI-CONTEXT-LINT / V0.4.1</span><h1>${title}</h1><p class="subtitle">${desc}</p>${content}<a class="next" href="/${next[0]}/">Next · ${next[1]}</a></article><aside><b>On this page</b>${heads.join("")}</aside></main>`,
+      `<main class="wrap doc"><aside><b>Documentation</b>${side}</aside><article><details><summary>Browse documentation</summary>${side}</details><span class="eyebrow">AI-CONTEXT-LINT / CLI GUIDE</span><h1>${title}</h1><p class="subtitle">${desc}</p>${content}<a class="next" href="/${next[0]}/">Next · ${next[1]}</a></article><aside><b>On this page</b>${heads.join("")}</aside></main>`,
     ),
   );
 }
