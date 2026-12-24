@@ -1015,3 +1015,48 @@ video {
     gap: 10px;
   }
 }
+
+.sponsor, #support a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #ffdc42;
+  color: #1a1931;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.sponsor { padding: 8px 12px; font-size: 14px; }
+.tools .sponsor svg { width: 18px; height: 18px; }
+.sponsor:hover, #support a:hover { background: #ffcd0a; }
+#support { width: min(400px, 92vw); text-align: center; }
+#support > div { padding: 42px 24px 26px; }
+#support .close { position: absolute; right: 8px; top: 6px; width: 34px; height: 34px; font-size: 24px; }
+#support h2 { margin: 0; font: 700 24px Space; letter-spacing: -.04em; }
+#support p { max-width: 310px; margin: 10px auto 16px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+#support img { display: block; margin: auto; background: white; padding: 16px; box-sizing: content-box; border-radius: 14px; max-width: calc(100% - 32px); height: auto; }
+#support a { margin-top: 18px; width: 100%; padding: 13px; }
+@media (max-width: 1180px) {
+  .top { gap: 22px; }
+  .tools { gap: 12px; }
+  .search kbd { display: none; }
+}
+@media (max-width: 1000px) {
+  .tools .search span { display: none; }
+  .tools .search { background: none; border: none; padding: 0; }
+}
+@media (max-width: 900px) {
+  .tools .github { display: none; }
+  .top, nav { gap: 14px; }
+}
+@media (max-width: 560px) {
+  .top { width: 94%; gap: 6px; }
+  .tools { gap: 9px; }
+  .sponsor { font-size: 13px; padding: 7px 9px; }
+  .tools .sponsor svg { display: none; }
+}
+@media (max-width: 365px) {
+  .top .brand { font-size: 14px; gap: 4px; }
+  .top .brand img { width: 22px; }
+  .tools { gap: 6px; }
+}
