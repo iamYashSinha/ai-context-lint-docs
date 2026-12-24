@@ -134,10 +134,35 @@ Budget of 300     220 tokens</pre>
   [
     "benchmarks",
     "Benchmarks",
-    "We ran 30 sessions on ten bugs across five projects, then 20 more on one Luxon issue with v0.6.0.",
+    "80 agent sessions across three studies. We measured fix correctness, full-session tokens and estimated cost separately from the size of exported files.",
     `
+<span id="does-a-shorter-guide-help-"></span><h2>Latest results on one Luxon bug</h2>
+<p><strong>24 December 2026</strong> · We ran 30 fresh GPT-6 Sol sessions on <a href="https://github.com/moment/luxon/issues/1625">Luxon #1625</a>. The agent had to reject <code>18:30 AM</code> while preserving valid times. Each fix had to apply cleanly, pass seven checks and match 150 inputs against the upstream fix.</p>
+<div class="study">
+<table>
+<caption>Ten attempts per approach on one bug, including failures</caption>
+<thead><tr><th scope="col">Approach</th><th scope="col">Passed</th><th scope="col">Total tokens</th><th scope="col">Est. USD</th></tr></thead>
+<tbody>
+<tr><th scope="row">Direct prompt</th><td>5/10</td><td>978,559</td><td>$0.4145</td></tr>
+<tr><th scope="row">Method focus</th><td>10/10</td><td>562,415</td><td>$0.4915</td></tr>
+<tr><th scope="row">Navigation prototype</th><td>2/10</td><td>614,064</td><td>$0.3951</td></tr>
+</tbody></table>
+</div>
+<p>Method focus used <strong>42.5% fewer session tokens</strong> than direct prompting and cost an estimated <strong>18.6% more</strong> because more input was uncached. These are estimates at fixed rates. We ran the sessions on a subscription.</p>
+<p><strong>One bug, two different runs.</strong> In the earlier comparison, method focus passed 8/10 and direct prompting passed 2/10. We used this issue during development. Neither run establishes a general success rate.</p>
+<p>We rotated the order of the approaches. Direct received the issue alone. Method focus added 11,805 tokens of code and examples. The unreleased navigation prototype added a 488-token list of locations. All proposals edited the parser, but five guide proposals rejected valid times and three threw exceptions.</p>
+<p><a href="${followup}/NAVIGATION.md">Read the method and failures</a> · <a href="${followup}/luxon-navigation.csv">Inspect all 30 sessions</a> · <a href="${followup}/check-luxon.mjs">Check the grader</a> · <a href="${followup}/luxon-guide.md">See the guide</a></p>
+<h2>What changes by feature?</h2>
+<p>These v0.6.0 examples run locally without an agent. They measure source or exported Markdown. None measures the cost of a complete AI session.</p>
+<div class="option"><code>Scan and generated code</code><p>Adding a generated catalog to the six-file payment sample raises the source estimate from 620 to 10,625 tokens. The scanner flags the catalog’s 94.2% share.</p></div>
+<div class="option"><code>Dependency analysis</code><p>PaymentService has 71 tokens alone and 620 with imports. Selecting RetryPolicy too still totals 620 because the 310 tokens in its dependency tree are already counted.</p></div>
+<div class="option"><code>Excerpts and method focus</code><p>For the same payment task, whole files use 971 Markdown tokens, detailed excerpts use 924 and method focus uses 453. The demo’s <strong>53% reduction</strong> compares 971 with 453. The partial trace skips nine call sites.</p></div>
+<div class="option"><code>Selective fallback</code><p>Checkout excerpts keep two receipt files intact and drop unrelated shipping code. The export shrinks from 493 to 385 tokens. With a missing import the CLI warns and keeps available files whole.</p></div>
+<div class="option"><code>Budgets and tests</code><p>At 500 tokens, the payment excerpts need 625 and return a warning without source. A focused trace fits. In a separate Receipt example, including a relevant test increases the trace from 93 to 152 tokens.</p></div>
+<p><a href="/demo-samples.zip" download>Download the samples</a> · <a href="/tasks/#run-the-demo">Run the exact commands</a></p>
+<p>JSON and CI expose the results and enforce limits. We have not measured a separate effect on fix quality for these options or for test selection alone.</p>
 <h2>Did prepared context help?</h2>
-<p>In our December 2026 pilot, direct prompting and v0.5.0 budgeted excerpts each passed focused checks on <strong>8 of 10 issues</strong>. The budgeted runs used <strong>11.6% fewer tokens</strong> in total, yet their estimated cost rose <strong>13.1%</strong>. More of the input was uncached, which cost more at the rates we used.</p>
+<p>In our separate 30-session pilot across five projects, direct prompting and v0.5.0 budgeted excerpts each passed focused checks on <strong>8 of 10 issues</strong>. The budgeted runs used <strong>11.6% fewer tokens</strong> in total, yet their estimated cost rose <strong>13.1%</strong>. More of the input was uncached, which cost more at the rates we used.</p>
 <h2>Three ways to tackle the same bugs</h2>
 <p>We picked two historical issues each from Axios, date-fns, Luxon, node-semver and validator.js. For each issue, GPT-6 Sol started from the same pre-fix code and could search locally. We applied each proposed edit separately and ran focused checks.</p>
 <div class="option"><code>Direct prompt</code><p>8/10 passed · 562,983 tokens · $0.2867 estimated<br>The agent started with the issue description alone.</p></div>
@@ -150,19 +175,12 @@ Budget of 300     220 tokens</pre>
 <p>We replayed selection offline on the same ten issues. At 16,000 tokens, the number of bundles containing at least one upstream-edited implementation file went from <strong>5 to 8</strong>. At 8,000 it went from 3 to 4. At 4,000 it stayed at 2. Both Luxon tasks still needed over 75,000 tokens.</p>
 <p>These examples helped us develop the update. Finding a file does not guarantee the relevant lines were included. This ten-issue replay used no new AI sessions.</p>
 <h2>How did v0.6.0 method focus perform on Luxon?</h2>
-<p>We repeated <a href="https://github.com/moment/luxon/issues/1625">one parsing issue</a> ten times per approach. The goal was to reject <code>18:30 AM</code> while preserving valid inputs. A previous proposal also rejected <code>13:30</code> without AM or PM. We added 150 compatibility inputs to catch that mistake.</p>
+<p>In the earlier 20-session study we repeated <a href="https://github.com/moment/luxon/issues/1625">one parsing issue</a> ten times per approach. The goal was to reject <code>18:30 AM</code> while preserving valid inputs. A previous proposal also rejected <code>13:30</code> without AM or PM. We added 150 compatibility inputs to catch that mistake.</p>
 <p>We alternated which approach went first. Both could inspect the same pre-fix checkout. The focused sessions received an 11,805-token bundle. The method trace used 11,115 tokens and three existing test examples plus a review note added 690. We kept the grading checks separate.</p>
 <div class="option"><code>Direct prompt</code><p>2/10 fully passed · 862,720 total tokens · $0.3808 estimated</p></div>
 <div class="option"><code>Method focus</code><p>8/10 fully passed · 567,552 total tokens · $0.4942 estimated</p></div>
 <p>Each pass required an applicable edit, seven original checks and all 150 comparisons with the upstream fix. The focused sessions used 34.2% fewer total tokens and cost an estimated 29.8% more. They used 165,663 uncached input tokens compared with 74,093 for direct prompts.</p>
 <p>Two focused edits each rejected 12 valid cases without AM or PM. This issue guided development. We cannot infer performance across other projects or separate the effect of the examples from the rest of the prompt. <a href="${repo}/blob/fd3b8f53568f0094dfbf961e836e0d15879c1851/benchmarks/real-issues/LUXON.md">Inspect all ten pairs</a>, <a href="${evidence}/luxon-sessions.csv">review the 20 session records</a> or <a href="/tasks/">try the method trace</a>.</p>
-<h2>Does a shorter guide help?</h2>
-<p>We ran a separate experiment on the same Luxon bug with 30 fresh sessions. Each round rotated the order of three approaches. The experimental guide listed file locations in 488 tokens. It is not available in the npm package.</p>
-<div class="option"><code>Direct prompt</code><p>5/10 passed · 978,559 tokens · $0.4145 estimated</p></div>
-<div class="option"><code>Method focus</code><p>10/10 passed · 562,415 tokens · $0.4915 estimated</p></div>
-<div class="option"><code>Navigation prototype</code><p>2/10 passed · 614,064 tokens · $0.3951 estimated</p></div>
-<p>All 30 proposals edited the parser. Five guide proposals rejected valid times without AM or PM. Three threw exceptions. Focused context used 42.5% fewer tokens than direct prompting, but cost 18.6% more at the same assumed rates because more input was uncached.</p>
-<p>Totals cover ten full sessions per approach including failed attempts. We used this issue to develop the guide, so the results say little about other tasks. <a href="${followup}/NAVIGATION.md">Read the report</a>, <a href="${followup}/luxon-guide.md">inspect the guide</a> or <a href="${followup}/luxon-navigation.csv">check all 30 sessions</a>.</p>
 <h2>Check the results</h2>
 <p><a href="${evidence}/README.md">Read the issue-by-issue report</a> or inspect the <a href="${evidence}/scores.csv">30 session records</a>, <a href="${evidence}/retrieval.csv">60 offline results</a> and <a href="${evidence}/tasks.json">pinned source revisions</a>.</p>
 <p><a href="/budgets/">Try a token budget on your own project</a>.</p>`,
