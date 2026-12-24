@@ -32,3 +32,7 @@ const benchmarks = search.find(page => page.id === "benchmarks");
 for (const text of ["11.6%", "13.1%", "uncached", "offline", "buildURL.js"]) {
   assert.ok(benchmarks?.body.includes(text), text);
 }
+for (const id of ["tasks", "cli"]) {
+  assert.ok(search.find(page => page.id === id)?.body.includes("--focus-method"), id);
+}
+assert.ok(benchmarks.body.includes("150 compatibility"), "Luxon compatibility results");
