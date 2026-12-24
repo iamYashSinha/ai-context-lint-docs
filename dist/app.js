@@ -81,6 +81,13 @@ all("dialog").forEach((d) => {
   };
 });
 if ($("#movie")) {
+  const video = $("#movie video");
+  const chapter = $("#chapter");
+  chapter.onchange = () => {
+    video.currentTime = Number(chapter.value);
+    chapter.selectedIndex = 0;
+    video.play().catch(() => {});
+  };
   $("#watch").onclick = () => {
     $("#movie").showModal();
     $("video")
