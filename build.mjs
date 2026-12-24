@@ -31,7 +31,7 @@ const cmd = (s) =>
   '<div class="code"><pre><code>' + s + "</code></pre>" + copy + "</div>";
 const label =
   '<a class="brand" href="/"><img src="/logo.svg" width="35" height="32" alt="">ai-context-lint</a>';
-const evidence = repo + "/blob/be4230ff9e0b0c7c68b705ce8ebefdafe4e3eb2f/benchmarks/real-issues";
+const evidence = repo + "/blob/fd3b8f53568f0094dfbf961e836e0d15879c1851/benchmarks/real-issues";
 const pages = [
   [
     "docs",
@@ -60,7 +60,7 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
    └─ membership.ts    31 tokens</pre>
 <p>That’s 6.82 times the cart file’s size. If several selected files use the same dependency, it counts once in the combined total.</p>
 <h2>Build a task bundle</h2><p>Describe a task and inspect the matching code in Markdown. Experimental excerpts follow named references across JS and TS files, including helpers and types.</p>
-<h2>Fit a task into a token budget</h2><p>In v0.5.0, choose a Markdown limit and see which files fit. The highest-ranked file and its known prerequisites stay together. <a href="/budgets/">Compare three checkout exports</a>.</p>
+<h2>Fit a task into a token budget</h2><p>In v0.5.0 or later, choose a Markdown limit and see which files fit. The highest-ranked file and its known prerequisites stay together. <a href="/budgets/">Compare three checkout exports</a>.</p>
 <h2>Check a token limit in CI</h2><p>Fail a check when the estimated source context exceeds your threshold. <a href="/ci/">Set up a CI check</a>.</p>`,
   ],
   [
@@ -82,13 +82,12 @@ ${cmd('npx ai-context-lint . --task "Change the discount in my cart" --output co
 <p>Use specific names that appear in your project. Each matching filename or directory term adds five points. Matching source terms add one point each, up to four. A score of ten qualifies a starting file. Task intent, tests and generated code can adjust the score.</p>
 <h2>Request excerpts</h2>${cmd('npx ai-context-lint . --task "Change checkout total" --excerpts --json --output focused.md')}
 <p>Look under <code>excerptBundle</code> for the estimated size of the rendered document and its whole-file comparison. Each excerpt has a path, line range, explanation and links to supporting excerpts.</p>
-<h2>Find a named declaration</h2><p>In v0.5.0, try an exact compound name such as <code>PaymentService</code>, or put a simple identifier in backticks. A matching top-level JS/TS declaration outside test paths earns 20 points once per file, even inside a generic module like <code>types.ts</code>. A comment mentioning that name gets no declaration bonus. Multiple definitions can still match.</p>
+<h2>Find a named declaration</h2><p>Try an exact compound name such as <code>PaymentService</code>, or put a simple identifier in backticks. In v0.6.0, a qualified method match earns 25 points. An exact top-level JS/TS declaration usually earns 20. A competing mutable local flag can receive 4 instead. Only the strongest symbol bonus applies per implementation file. A comment mentioning that name gets no declaration bonus. Multiple definitions can still match.</p>
 <h2>Understand selective fallback</h2><p>Check <code>excerptBundle.resolution</code>. With <code>resolved</code>, the compiler follows named references normally. With <code>selective-fallback</code>, it keeps a known wildcard or namespace module and its dependencies intact. In the checkout example, the receipt templates stay together while an unrelated shipping function drops out of pricing.</p>
-<p>With <code>whole-file-fallback</code>, the entire selection stays together. Missing local imports, dynamic references and syntax errors can trigger this. In v0.5.0, <code>excerptBundle.diagnostics</code> identifies paths and reasons even when nothing fits. Named and default imports from built-ins and packages stop at their import statements. Aliases can look like packages.</p>
+<p>With <code>whole-file-fallback</code>, the entire selection stays together. Missing local imports, dynamic references and syntax errors can trigger this. In v0.5.0 and later, <code>excerptBundle.diagnostics</code> identifies paths and reasons even when nothing fits. Named and default imports from built-ins and packages stop at their import statements. Aliases can look like packages.</p>
 <h2>Follow a single method</h2>
-<p><strong>Experimental · planned for v0.6.0.</strong> The published v0.5.0 CLI does not include this flag. To try it from a checkout of <a href="${repo}">the CLI repository</a>, run these commands in its root.</p>
-${cmd("npm ci &amp;&amp; npm run build")}
-${cmd('node dist/cli.js test-repo --task "Inspect PaymentService.processPayment" --excerpts --focus-method --budget 2000 --output focus.md')}
+<p><strong>Experimental in v0.6.0.</strong> From the root of <a href="${repo}">the CLI repository</a>, try the included payment example with the npm package.</p>
+${cmd('npx ai-context-lint@0.6.0 test-repo --task "Inspect PaymentService.processPayment" --excerpts --focus-method --budget 2000 --output focus.md')}
 <p>Open <code>focus.md</code>. In the sample shop, you can follow the payment through the retry policy and HTTP client. The example used 451 tokens and reported nine call sites it could not follow. You can replace <code>test-repo</code> with your project path and name a single method on a top-level JavaScript or TypeScript class.</p>
 <p>The trace follows local calls and constructors up to four calls deep. The class name ignores case, the method name must match exactly, and ambiguous targets fail. The whole trace must fit. With spare room the CLI may append up to three related test examples. It looks for matching method calls and task words, so examples can be incomplete or unrelated.</p>
 <p><strong>Use this as a reading guide.</strong> Check the original source for imports, fields, callbacks and runtime behavior. The CLI does not run the tests it selects. Add <code>--json</code> to see the trace size in <code>budget.requiredTokens</code>, the total including examples in <code>budget.usedTokens</code>, and skipped calls in <code>excerptBundle.diagnostics</code>. <a href="/benchmarks/">See the Luxon comparison</a>.</p>
@@ -98,12 +97,12 @@ ${cmd('node dist/cli.js test-repo --task "Inspect PaymentService.processPayment"
   [
     "budgets",
     "Task budgets",
-    "Limit a Markdown export and see which code fits in v0.5.0.",
+    "Limit a Markdown export and see which code fits in v0.5.0 or later.",
     `
 <h2>Check your version</h2><p>Task budgets require v0.5.0 or later. Check the CLI version before running the example.</p>
 ${cmd("npx ai-context-lint@latest --version")}
 <h2>Set a limit</h2><p>From your own repository, replace the task with a change you’re working on. Choose a new output filename each time.</p>
-${cmd('npx ai-context-lint@0.5.0 . --task "Change checkout total" --excerpts --budget 2000 --json --output checkout.md')}
+${cmd('npx ai-context-lint@0.6.0 . --task "Change checkout total" --excerpts --budget 2000 --json --output checkout.md')}
 <p>The limit covers the task, code, paths, headings, fences and omission notes in Markdown. JSON diagnostics are separate. Omit <code>--excerpts</code> to select whole files. For a source-size gate before export, use <a href="/ci/">CI checks</a>.</p>
 <h2>Try the checkout example</h2><p>Run these commands in a fresh directory with Node.js 22.12 or newer. The fixture lives in the CLI repository.</p>
 ${cmd("git clone https://github.com/iamYashSinha/ai-context-lint.git\ncd ai-context-lint\nnpm ci\nnpm run build")}
@@ -121,7 +120,7 @@ Budget of 300     220 tokens</pre>
   [
     "benchmarks",
     "Benchmarks",
-    "Ten real bugs, five open-source projects and 30 fresh Codex sessions.",
+    "We ran 30 sessions on ten bugs across five projects, then 20 more on one Luxon issue with v0.6.0.",
     `
 <h2>Did prepared context help?</h2>
 <p>In our December 2026 pilot, direct prompting and v0.5.0 budgeted excerpts each passed focused checks on <strong>8 of 10 issues</strong>. The budgeted runs used <strong>11.6% fewer tokens</strong> in total, yet their estimated cost rose <strong>13.1%</strong>. More of the input was uncached, which cost more at the rates we used.</p>
@@ -136,13 +135,13 @@ Budget of 300     220 tokens</pre>
 <p>For <a href="https://github.com/axios/axios/issues/6546">Axios #6546</a>, the original bundle used 12,603 tokens and missed all three files changed in the upstream fix. After <a href="${repo}/pull/72">the ranking update on main</a>, the bundle used 13,051 tokens and included one of them, <code>buildURL.js</code>.</p>
 <p>We replayed selection offline on the same ten issues. At 16,000 tokens, the number of bundles containing at least one upstream-edited implementation file went from <strong>5 to 8</strong>. At 8,000 it went from 3 to 4. At 4,000 it stayed at 2. Both Luxon tasks still needed over 75,000 tokens.</p>
 <p>These examples helped us develop the update. Finding a file does not guarantee the relevant lines were included. This ten-issue replay used no new AI sessions.</p>
-<h2>Does focused context help on Luxon?</h2>
+<h2>How did v0.6.0 method focus perform on Luxon?</h2>
 <p>We repeated <a href="https://github.com/moment/luxon/issues/1625">one parsing issue</a> ten times per approach. The goal was to reject <code>18:30 AM</code> while preserving valid inputs. A previous proposal also rejected <code>13:30</code> without AM or PM. We added 150 compatibility inputs to catch that mistake.</p>
-<p>We alternated which approach went first. Both could inspect the same pre-fix checkout. The focused sessions also received an 11,805-token bundle with the method trace and three existing test examples. We kept the grading checks separate.</p>
+<p>We alternated which approach went first. Both could inspect the same pre-fix checkout. The focused sessions received an 11,805-token bundle. The method trace used 11,115 tokens and three existing test examples plus a review note added 690. We kept the grading checks separate.</p>
 <div class="option"><code>Direct prompt</code><p>2/10 fully passed · 862,720 total tokens · $0.3808 estimated</p></div>
 <div class="option"><code>Method focus</code><p>8/10 fully passed · 567,552 total tokens · $0.4942 estimated</p></div>
 <p>Each pass required an applicable edit, seven original checks and all 150 comparisons with the upstream fix. The focused sessions used 34.2% fewer total tokens and cost an estimated 29.8% more. They used 165,663 uncached input tokens compared with 74,093 for direct prompts.</p>
-<p>Two focused edits still rejected 12 cases without AM or PM. This issue guided development. We cannot infer performance across other projects or separate the effect of the examples from the rest of the prompt. <a href="${repo}/blob/0bd3c54f15219b6284d14195650362fe40fb78ac/benchmarks/real-issues/LUXON.md">Inspect all ten pairs</a> or <a href="/tasks/">try the method trace</a>.</p>
+<p>Two focused edits each rejected 12 valid cases without AM or PM. This issue guided development. We cannot infer performance across other projects or separate the effect of the examples from the rest of the prompt. <a href="${repo}/blob/fd3b8f53568f0094dfbf961e836e0d15879c1851/benchmarks/real-issues/LUXON.md">Inspect all ten pairs</a>, <a href="${evidence}/luxon-sessions.csv">review the 20 session records</a> or <a href="/tasks/">try the method trace</a>.</p>
 <h2>Check the results</h2>
 <p><a href="${evidence}/README.md">Read the issue-by-issue report</a> or inspect the <a href="${evidence}/scores.csv">30 session records</a>, <a href="${evidence}/retrieval.csv">60 offline results</a> and <a href="${evidence}/tasks.json">pinned source revisions</a>.</p>
 <p><a href="/budgets/">Try a token budget on your own project</a>.</p>`,
@@ -153,13 +152,13 @@ Budget of 300     220 tokens</pre>
     "Catch changes that exceed a source token threshold.",
     `
 <h2>Set a threshold</h2><p>Use <code>--ci --max-tokens</code> to reject oversized source context. Use <a href="/budgets/">--budget</a> to select Markdown within a limit. When combined, the CI check runs first.</p>${cmd("npx ai-context-lint . --ci --max-tokens 50000")}<p>Choose a limit based on a normal scan of your project. A total above the limit returns exit code 1. The check does not trim your bundle.</p>
-<h2>GitHub Actions</h2><p>Add this step after checkout and Node setup. Pin the package version so your CI check stays consistent.</p>${cmd("- name: Check AI context size\n  run: npx --yes ai-context-lint@0.5.0 . --ci --max-tokens 50000")}
+<h2>GitHub Actions</h2><p>Add this step after checkout and Node setup. Pin the package version so your CI check stays consistent.</p>${cmd("- name: Check AI context size\n  run: npx --yes ai-context-lint@0.6.0 . --ci --max-tokens 50000")}
 <h2>Inspect a failure</h2><p>Run the same scan without <code>--ci</code> and look at large source files, generated files and high-amplification imports. For selected contexts the check uses the combined source estimate, before Markdown formatting.</p>`,
   ],
   [
     "cli",
     "CLI reference",
-    "Published v0.5.0 commands and an experimental preview. Check your installed version first.",
+    "Commands and flags in v0.6.0. Check your installed version first.",
     `
 ${cmd("npx ai-context-lint --help")}<h2>Usage</h2><p><code>ai-context-lint [options] [path]</code> defaults to the current folder.</p>
 ${[
@@ -172,7 +171,7 @@ ${[
     "Select likely source files from a quoted task description. Experimental.",
   ],
   ["--budget &lt;tokens&gt;", "Limit rendered Markdown to a non-negative integer token count. Requires --task and v0.5.0 or later. <a href=\"/budgets/\">See exit codes</a>."],
-  ["--focus-method", "Experimental, planned for v0.6.0. Trace one Class.method up to four calls deep. Requires --task, --excerpts and --budget. <a href=\"/tasks/\">Try the payment example</a>."],
+  ["--focus-method", "Experimental in v0.6.0. Trace one Class.method up to four calls deep. Requires --task, --excerpts and --budget. <a href=\"/tasks/\">Try the payment example</a>."],
   ["--excerpts", "Extract declarations for a task when safe. Requires --task."],
   [
     "--output &lt;path&gt;",
@@ -197,9 +196,9 @@ ${[
     "What’s available on npm and what’s coming next.",
     `
 <p><a href="${npm}">npm package</a> · <a href="${repo}/blob/main/CHANGELOG.md">Full changelog</a> · <a href="${repo}/issues">Roadmap</a></p>
-<h2>v0.6.0 <small>In development</small></h2><p>Trace a <a href="/tasks/">named method</a> and review related tests when they fit. Ranking also considers method names, parameters and property usage. If required context exceeds your budget, the CLI can point to a matching file and line.</p>
-<h2>v0.5.0 <small>Latest release · Dec 24, 2026</small></h2><p><a href="/budgets/">Task budgets</a> limit rendered Markdown, preserve known prerequisites and report omissions or an empty match. <a href="/tasks/">Selective fallback</a> keeps affected modules intact while trimming independent code. Exact declaration matches improve retrieval in generic files. Relative imports now cover multiline statements and directory indexes.</p>
-<p><a href="${npm}/v/0.5.0">View v0.5.0 on npm</a> or update your global install.</p>${cmd("npm install -g ai-context-lint@latest")}
+<h2>v0.6.0 <small>Latest release · Dec 24, 2026</small></h2><p>Trace a <a href="/tasks/">named method</a> and review related tests when they fit. Ranking also considers method names, parameters and property usage. If required context exceeds your budget, the CLI can point to a matching file and line.</p>
+<p><a href="${npm}/v/0.6.0">View v0.6.0 on npm</a> or update your global install.</p>${cmd("npm install -g ai-context-lint@latest")}
+<h2>v0.5.0 <small>Dec 24, 2026</small></h2><p><a href="/budgets/">Task budgets</a> limit rendered Markdown, preserve known prerequisites and report omissions or an empty match. <a href="/tasks/">Selective fallback</a> keeps affected modules intact while trimming independent code. Exact declaration matches improve retrieval in generic files. Relative imports now cover multiline statements and directory indexes.</p>
 <h2>v0.4.1 <small>Dec 22, 2026</small></h2><p>Improved handling of accented words and compact identifiers. Matching short names across hyphens and underscores helps the compiler find relevant paths. Source matches now contribute up to four points per file.</p>
 <h2>v0.4.0 <small>Dec 21, 2026</small></h2><p>Experimental declaration excerpts for task bundles. Follow references across files and compare estimated Markdown sizes with <code>--excerpts --json</code>.</p>
 <h2>v0.3.0</h2><p>Introduced task-based file selection and Markdown export. Requires Node.js 22.12 or newer.</p>
@@ -225,7 +224,7 @@ const cloud =
   '<svg viewBox="0 0 55 17" shape-rendering="crispEdges" fill="white"><path d="M0 14h4v-3h5V8h8V4h4V1h11v3h4v5h8v2h5v3h6v3H0z"/></svg>';
 const star =
   '<svg viewBox="0 0 11 13" shape-rendering="crispEdges" fill="currentColor"><path d="M5 0h1v4h2v2h3v1H8v2H6v4H5V9H3V7H0V6h3V4h2z"/></svg>';
-const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.5.0 <span>·</span> Latest release</a>
+const home = `<main><section class="hero"><div class="clouds">${cloud.repeat(5)}</div><div class="wrap lead"><div class="intro"><a class="badge" href="/releases/"><i></i> v0.6.0 <span>·</span> Latest release</a>
 <h1>Less context.<br><em>More signal.</em></h1>
 <p>Measure token costs, trace dependencies, and give your AI coding assistant the code that matters.</p>
 <div class="actions"><a href="/docs/" class="primary">${icon("book")}Get started</a><button id="watch">${icon("play")}Watch demo</button></div>

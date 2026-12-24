@@ -36,3 +36,6 @@ for (const id of ["tasks", "cli"]) {
   assert.ok(search.find(page => page.id === id)?.body.includes("--focus-method"), id);
 }
 assert.ok(benchmarks.body.includes("150 compatibility"), "Luxon compatibility results");
+assert.ok(search.find(page => page.id === "tasks")?.body.includes("ai-context-lint@0.6.0 test-repo"));
+assert.ok(benchmarks.body.includes("11,805") && benchmarks.body.includes("29.8%"));
+assert.ok(readFileSync("dist/index.html", "utf8").includes("v0.6.0 <span>·</span> Latest release"));
