@@ -17,3 +17,7 @@ The page templates and search content live in build.mjs. Styles, browser interac
 3. Commit the source and the generated site. Vercel can use the included vercel.json with Node and the dist output folder. No credentials or environment variables are required by the pages.
 
 The site stores only a theme preference in local storage. No newsletter, analytics or tracking scripts are enabled.
+
+## Deployment
+
+Vercel builds the [production site](https://ai-context-lint-docs.vercel.app/) from the `main` branch of this repository. Run `node build.mjs && node check.mjs` before pushing. Changes to the separate CLI repository do not trigger a docs deployment.
