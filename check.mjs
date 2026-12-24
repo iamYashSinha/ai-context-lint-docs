@@ -59,3 +59,6 @@ for (const [, seconds, label] of options) {
   assert.ok(guide.includes("<small>" + time + "</small> " + name));
 }
 assert.ok(guide.includes('/demo-samples.zip'));
+for (const text of ["80 agent sessions", "42.5%", "18.6%", "53% reduction", "nine call sites", "94.2%"]) {
+  assert.ok((benchmarks.desc + benchmarks.body).includes(text), text);
+}

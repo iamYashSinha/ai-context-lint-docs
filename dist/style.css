@@ -1107,3 +1107,30 @@ input {
   .top .brand img { width: 22px; }
   .tools { gap: 6px; }
 }
+
+.study {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.study table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.82rem, 1.2vw, 1rem);
+}
+.study caption {
+  padding: 14px;
+  text-align: left;
+  background: var(--pale);
+  font-weight: 600;
+}
+.study :is(th, td) { padding: 12px 10px; border-top: 1px solid var(--line); }
+.study th:first-child { text-align: left; }
+.study thead { color: var(--muted); }
+@media (max-width: 500px) {
+  .study table { font-size: clamp(11px, 3.2vw, 14px); }
+  .study :is(th, td) { padding: 10px 4px; }
+  .study th:first-child { width: 31%; }
+}
