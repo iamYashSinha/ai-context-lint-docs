@@ -1,0 +1,7 @@
+{
+  "name": "ai-context-lint-docs",
+  "private": true,
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
