@@ -7,10 +7,13 @@ const paths = [
   ),
 ];
 assert.ok(existsSync("dist/analytics.js"));
+assert.ok(existsSync("dist/speed-insights.js"));
 for (const page of paths) {
   const html = readFileSync("dist" + page + "index.html", "utf8");
   assert.equal(html.match(/<h1>/g)?.length, 1);
   assert.equal(html.split('from "/analytics.js"').length - 1, 1, page);
+  assert.equal(html.split('from "/speed-insights.js"').length - 1, 1, page);
+  assert.equal(html.match(/injectSpeedInsights\(/g)?.length, 1, page);
   for (const [, href] of html.matchAll(/(?:href|src)="(.*?)"/g)) {
     if (href.startsWith("#"))
       assert.ok(html.includes('id="' + href.slice(1) + '"'), href);

@@ -25,5 +25,9 @@
 </dialog>
 <dialog id="finder"><div class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></svg><input type="search" placeholder="Search documentation" aria-label="Search documentation"><button class="close" aria-label="Close search">Esc</button></div><div class="results"></div></dialog><script src="/app.js"></script><script type="module">
   import { inject } from "/analytics.js";
-  if (location.protocol === "https:") inject({ mode: "production" });
+  import { injectSpeedInsights } from "/speed-insights.js";
+  if (location.protocol === "https:") {
+    inject({ mode: "production" });
+    injectSpeedInsights({ mode: "production" });
+  }
 </script></body></html>
