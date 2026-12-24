@@ -2,6 +2,7 @@ import { chapters } from "./demo.mjs";
 import { copyFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 copyFileSync(new URL(import.meta.resolve("@vercel/analytics")), "dist/analytics.js");
+copyFileSync(new URL(import.meta.resolve("@vercel/speed-insights")), "dist/speed-insights.js");
 
 const repo = "https://github.com/iamYashSinha/ai-context-lint",
   npm = "https://www.npmjs.com/package/ai-context-lint";
@@ -257,7 +258,11 @@ const footer = `<footer><div class="wrap">${label}<span>MIT License · Built by 
 </dialog>
 <dialog id="finder"><div class="query">${icon("search")}<input type="search" placeholder="Search documentation" aria-label="Search documentation"><button class="close" aria-label="Close search">Esc</button></div><div class="results"></div></dialog><script src="/app.js"></script><script type="module">
   import { inject } from "/analytics.js";
-  if (location.protocol === "https:") inject({ mode: "production" });
+  import { injectSpeedInsights } from "/speed-insights.js";
+  if (location.protocol === "https:") {
+    inject({ mode: "production" });
+    injectSpeedInsights({ mode: "production" });
+  }
 </script>`;
 const cloud =
   '<svg viewBox="0 0 55 17" shape-rendering="crispEdges" fill="white"><path d="M0 14h4v-3h5V8h8V4h4V1h11v3h4v5h8v2h5v3h6v3H0z"/></svg>';

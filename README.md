@@ -2,7 +2,7 @@
 
 [Visit the documentation](https://ai-context-lint-docs.vercel.app/) · [CLI repository](https://github.com/iamYashSinha/ai-context-lint) · [npm](https://www.npmjs.com/package/ai-context-lint)
 
-An independent static site. The build copies the Vercel Analytics browser module into dist. No backend or CLI checkout is required.
+An independent static site. The build copies the Vercel Analytics and Speed Insights browser modules into dist. No backend or CLI checkout is required.
 
 ## Develop
 
@@ -16,7 +16,7 @@ The page templates and search content live in build.mjs. Styles, browser interac
 2. Run `node build.mjs && node check.mjs`. Review the homepage and docs at desktop and mobile sizes.
 3. Commit the source and the generated site. Vercel can use the included vercel.json with Node and the dist output folder. No credentials or environment variables are required by the pages.
 
-The site stores only a theme preference in local storage. HTTPS pages load Vercel Web Analytics. Enable Web Analytics in the Vercel docs project to collect page views. Local HTTP previews skip analytics.
+The site stores only a theme preference in local storage. HTTPS pages use Vercel Web Analytics for page views and Speed Insights for performance metrics. Enable each service in the Vercel docs project to collect data. Local HTTP previews skip both.
 
 ## Deployment
 
